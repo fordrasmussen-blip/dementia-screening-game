@@ -5,19 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cognitive Assessment Matching Game</title>
 <style>
-    /* CSS Styles */
+    /* --- CSS Styles --- */
     body {
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         background-color: #f5f5f5;
-        padding: 20px;
+        padding: 10px; /* Reduced padding for mobile */
         color: #333;
+        margin: 0;
     }
 
     .game-container {
         max-width: 900px;
         margin: 0 auto;
         background: white;
-        padding: 20px;
+        padding: 15px;
         border-radius: 8px;
         box-shadow: 0 4px 6px rgba(0,0,0,0.1);
     }
@@ -25,23 +26,28 @@
     h2 {
         text-align: center;
         color: #2c3e50;
+        font-size: 1.5rem;
+        margin-top: 0;
     }
 
     p.instructions {
         text-align: center;
-        margin-bottom: 20px;
+        margin-bottom: 15px;
         color: #666;
+        font-size: 0.95rem;
     }
 
     .game-board {
         display: flex;
-        gap: 20px;
-        flex-wrap: wrap;
+        gap: 10px; /* Tighter gap */
+        /* IMPORTANT: This keeps them side-by-side */
+        flex-wrap: nowrap; 
+        align-items: flex-start; /* Aligns tops of columns */
     }
 
     .column {
-        flex: 1;
-        min-width: 300px;
+        flex: 1; /* Both columns take equal width */
+        width: 50%; /* Force 50% width */
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -49,38 +55,42 @@
 
     .card {
         background-color: #fff;
-        border: 2px solid #3498db;
+        border: 2px solid #cbd5e0; /* Lighter grey default border */
         border-radius: 6px;
-        padding: 15px;
+        padding: 12px;
         cursor: pointer;
         transition: all 0.2s;
         display: flex;
         align-items: center;
         justify-content: center;
-        min-height: 60px;
+        min-height: 50px;
         user-select: none;
         text-align: center;
+        font-size: 0.95rem;
+        word-wrap: break-word; /* Prevents text overflow */
     }
 
     .card:hover {
         background-color: #eaf6ff;
-        transform: translateY(-2px);
+        border-color: #3498db;
     }
 
     /* Selected State */
     .card.selected {
         background-color: #3498db;
+        border-color: #2980b9;
         color: white;
-        box-shadow: 0 0 8px rgba(52, 152, 219, 0.6);
+        box-shadow: 0 2px 8px rgba(52, 152, 219, 0.4);
+        transform: scale(1.02);
     }
 
     /* Correct Match State */
     .card.matched {
         background-color: #2ecc71;
-        border-color: #2ecc71;
+        border-color: #27ae60;
         color: white;
         cursor: default;
-        opacity: 0.6;
+        opacity: 0.7;
         pointer-events: none;
     }
 
@@ -89,6 +99,7 @@
         animation: shake 0.5s;
         border-color: #e74c3c;
         background-color: #fadbd8;
+        color: #c0392b;
     }
 
     @keyframes shake {
@@ -108,25 +119,35 @@
     #message-area {
         text-align: center;
         font-weight: bold;
-        margin-top: 20px;
-        height: 30px;
+        margin-top: 15px;
+        min-height: 24px;
         color: #27ae60;
     }
 
     button.reset-btn {
         display: block;
-        margin: 20px auto 0;
+        margin: 15px auto 0;
         padding: 10px 20px;
         background-color: #34495e;
         color: white;
         border: none;
         border-radius: 4px;
         cursor: pointer;
-        font-size: 16px;
+        font-size: 1rem;
     }
 
-    button.reset-btn:hover {
-        background-color: #2c3e50;
+    /* --- MOBILE OPTIMIZATION --- */
+    @media (max-width: 600px) {
+        .card {
+            padding: 8px; /* Tighter padding */
+            font-size: 0.8rem; /* Smaller text */
+            min-height: 40px;
+        }
+        .game-board {
+            gap: 6px;
+        }
+        h2 { font-size: 1.2rem; }
+        .instructions { font-size: 0.8rem; }
     }
 
 </style>
@@ -135,7 +156,7 @@
 
 <div class="game-container">
     <h2>Cognitive Assessment Matching</h2>
-    <p class="instructions">Tap an Assessment Name, then tap its matching Description.</p>
+    <p class="instructions">Select an Assessment, then select its Description.</p>
     
     <div class="game-board">
         <div class="column" id="terms-col">
@@ -206,14 +227,12 @@
         selectedTerm = null;
         selectedDef = null;
 
-        // Create independent arrays for shuffling
         const terms = [...data];
         const defs = [...data];
 
         shuffle(terms);
         shuffle(defs);
 
-        // Render Terms
         terms.forEach(item => {
             const el = document.createElement('div');
             el.className = 'card';
@@ -224,7 +243,6 @@
             termsCol.appendChild(el);
         });
 
-        // Render Definitions
         defs.forEach(item => {
             const el = document.createElement('div');
             el.className = 'card';
@@ -238,24 +256,18 @@
 
     function handleCardClick(e) {
         const clickedCard = e.currentTarget;
-
-        // Ignore if already matched
         if (clickedCard.classList.contains('matched')) return;
 
-        // Handle Term Selection
         if (clickedCard.dataset.type === 'term') {
             if (selectedTerm) selectedTerm.classList.remove('selected');
             selectedTerm = clickedCard;
             selectedTerm.classList.add('selected');
-        } 
-        // Handle Definition Selection
-        else {
+        } else {
             if (selectedDef) selectedDef.classList.remove('selected');
             selectedDef = clickedCard;
             selectedDef.classList.add('selected');
         }
 
-        // Check for match if both are selected
         if (selectedTerm && selectedDef) {
             checkMatch();
         }
@@ -266,24 +278,19 @@
         const defId = selectedDef.dataset.id;
 
         if (termId === defId) {
-            // Correct Match
             selectedTerm.classList.remove('selected');
             selectedDef.classList.remove('selected');
             selectedTerm.classList.add('matched');
             selectedDef.classList.add('matched');
-            
             selectedTerm = null;
             selectedDef = null;
             matchesFound++;
-
             if (matchesFound === data.length) {
-                document.getElementById('message-area').textContent = "Excellent! You matched all assessments correctly.";
+                document.getElementById('message-area').textContent = "Excellent! All matched.";
             }
         } else {
-            // Incorrect Match
             selectedTerm.classList.add('wrong');
             selectedDef.classList.add('wrong');
-            
             setTimeout(() => {
                 if(selectedTerm) {
                     selectedTerm.classList.remove('wrong', 'selected');
@@ -297,9 +304,7 @@
         }
     }
 
-    // Start the game on load
     initGame();
-
 </script>
 </body>
 </html>
